@@ -7,6 +7,9 @@ import com.example.demo.model.Member;
 import com.example.demo.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
@@ -14,15 +17,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MemberService {
     private final MemberRepository memberRepository;
-
-    private MemberResponse mapToMemberResponse(Member member) {
-        return MemberResponse.builder()
-                .id(member.getId())
-                .name(member.getName())
-                .email(member.getEmail())
-                .age(member.getAge())
-                .build();
-    }
 
     public MemberResponse create(MemberRequest memberRequest) {
         Member member = Member.builder()
@@ -33,6 +27,11 @@ public class MemberService {
         memberRepository.save(member);
 
         return mapToMemberResponse(member);
+    }
+
+    @Transactional
+    public List<MemberResponse> createBatch(List<MemberRequest> memberRequests) {
+        return memberRequests.stream().map(this::create).toList();
     }
 
     public List<MemberResponse> findAll() {
@@ -70,12 +69,19 @@ public class MemberService {
 
         memberRepository.save(member);
         return mapToMemberResponse(member);
-
-
     }
 
     public void deleteById(Long id) {
         Member member = memberRepository.findById(id).orElseThrow(NotFoundException::new);
         memberRepository.delete(member);
+    }
+
+    private MemberResponse mapToMemberResponse(Member member) {
+        return MemberResponse.builder()
+                .id(member.getId())
+                .name(member.getName())
+                .email(member.getEmail())
+                .age(member.getAge())
+                .build();
     }
 }
