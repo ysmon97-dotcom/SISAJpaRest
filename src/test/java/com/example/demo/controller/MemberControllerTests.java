@@ -1,0 +1,57 @@
+package com.example.demo.controller;
+
+import com.example.demo.dto.MemberRequest;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.RequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import tools.jackson.databind.ObjectMapper;
+
+import java.util.List;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Test
+@DisplayName("여러 명의 회원 생성 테스트")
+public class MemberControllerTests {
+    public void post() throws Exception {
+        // (1) 생성 요청할 회원 정보를 리스트 형식으로 작성
+        List<MemberRequest> memberRequests = List.of(
+                MemberRequest.builder()
+                        .name("윤서준")
+                        .email("Seojun-Yoon@hanbit.co.kr")
+                        .age(10).build(),
+                MemberRequest.builder()
+                        .name("윤광철")
+                        .email("Kwangcheol-Yoon@hanbit.co.kr")
+                        .age(43).build());
+        // (2) 회원 목록을   HTTP Request Body에 넣기 위해 JSON 스트림으로 변환
+        String requestBody = objectMapper.writeValueAsString(memberRequests);
+
+        // (3) MockMvc를 사용해 RESTful API 호출 시 사용할 HTTP Method, URI,
+        //Content Type, Request Body를 설정한다.
+        RequestBuilder requestBuilder = MockMvcRequestBuilders
+                .post("/api/members")
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON_UTF8)
+                .content(requestBody);
+
+        //(4) MockMvc를 사용해 Post /api/members를 호출하고
+        // 그 결과 status가 2xx 성공하며 반환된 콘텐츠가 JSON인지를 검증
+        MvcResult mvcResult = mockMvc
+                .perform(requestBuilder)
+                .andExpect()
+    }
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    // ...
+}
